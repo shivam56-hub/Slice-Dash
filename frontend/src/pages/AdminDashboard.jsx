@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import "../styles/AdminDashboard.css"
+import "../styles/AdminDashboard.css";
+import { ShoppingBag, IndianRupee, Users, Clock } from "lucide-react";
 
 export default function AdminDashboard() {
-      const { token, isLoggedIn } = useAuth();
+  const { token, isLoggedIn } = useAuth();
 
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -23,7 +24,7 @@ export default function AdminDashboard() {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          },
         );
 
         const data = await response.json();
@@ -40,8 +41,8 @@ export default function AdminDashboard() {
       }
     };
     fetchStats();
-},[token, isLoggedIn]);
-if (loading) {
+  }, [token, isLoggedIn]);
+  if (loading) {
     return <h2>Loading dashboard...</h2>;
   }
 
@@ -57,22 +58,42 @@ if (loading) {
 
       <div className="dashboard-stats">
         <div className="stat-card">
-          <span>Total Orders</span>
+          <div className="stat-card-header">
+            <span>Total Orders</span>
+            <div className="stat-icon-wrapper order-icon">
+              <ShoppingBag size={22} />
+            </div>
+          </div>
           <h2>{stats.totalOrders}</h2>
         </div>
 
         <div className="stat-card">
-          <span>Total Revenue</span>
-          <h2>₹{stats.totalRevenue}</h2>
+          <div className="stat-card-header">
+            <span>Total Revenue</span>
+            <div className="stat-icon-wrapper revenue-icon">
+              <IndianRupee size={22} />
+            </div>
+          </div>
+          <h2>₹{stats.totalRevenue?.toLocaleString('en-IN')}</h2>
         </div>
 
         <div className="stat-card">
-          <span>Total Customers</span>
+          <div className="stat-card-header">
+            <span>Total Customers</span>
+            <div className="stat-icon-wrapper customer-icon">
+              <Users size={22} />
+            </div>
+          </div>
           <h2>{stats.totalCustomers}</h2>
         </div>
 
         <div className="stat-card">
-          <span>Pending Orders</span>
+          <div className="stat-card-header">
+            <span>Pending Orders</span>
+            <div className="stat-icon-wrapper pending-icon">
+              <Clock size={22} />
+            </div>
+          </div>
           <h2>{stats.pendingOrders}</h2>
         </div>
       </div>

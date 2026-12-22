@@ -4,9 +4,17 @@ const pizzaController = require("../controllers/pizzaController");
 const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
 
+const upload = require("../middleware/upload")
+
 const router = express.Router();
 
-router.post("/", authMiddleware, adminMiddleware, pizzaController.createPizza);
+router.post(
+  "/",
+  authMiddleware,
+  adminMiddleware,
+  upload.single("image"),
+  pizzaController.createPizza
+);
 
 router.get("/", pizzaController.getPizzas);
 
@@ -16,7 +24,8 @@ router.put(
   "/:id",
   authMiddleware,
   adminMiddleware,
-  pizzaController.updatePizza,
+  upload.single("image"),
+  pizzaController.updatePizza
 );
 
 router.delete(

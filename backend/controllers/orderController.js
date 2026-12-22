@@ -208,8 +208,8 @@ const createOrder = async (req, res) => {
 const getAllOrders = async (req, res) => {
   try {
     const orders = await Order.find()
-    .populate("user", "name email phone")
-    .populate("items.pizza","name image");
+      .populate("user", "name email phone")
+      .populate("items.pizza", "name image");
 
     return res.status(200).json({
       success: true,
@@ -284,34 +284,36 @@ const getOrderStats = async (req, res) => {
     const revenueResult = await Order.aggregate([
       {
         $match: {
-          orderStatus: {$ne: "Cancelled"},
-        }
+          orderStatus: "Delivered",
+        },
       },
       {
         $group: {
           _id: null,
-          totalRevenue: { $sum: "$totalAmount"}
+          totalRevenue: { $sum: "$totalAmount" },
         },
       },
     ]);
     const totalRevenue = revenueResult[0]?.totalRevenue || 0;
-
-     const pendingOrders = await Order.countDocuments({
+    const totalCustomers = await User.countDocuments({
+      role: "User",
+    });
+    const pendingOrders = await Order.countDocuments({
       orderStatus: {
         $in: ["Placed", "Confirmed", "Preparing", "Out_for_delivery"],
       },
     });
-    const customers = await Order.distinct("user");
+
     return res.status(200).json({
       success: true,
       stats: {
         totalOrders,
         totalRevenue,
-        totalCustomers: customers.length,
+        totalCustomers,
         pendingOrders,
       },
     });
-  }catch (error) {
+  } catch (error) {
     return res.status(500).json({
       success: false,
       message: error.message,
@@ -365,7 +367,7 @@ const cancelOrder = async (req, res) => {
   try {
     const order = await Order.findOne({
       _id: req.params.id,
-      user: req.user.id
+      user: req.user.id,
     });
 
     if (!order) {
@@ -375,11 +377,11 @@ const cancelOrder = async (req, res) => {
       });
     }
 
-    if (!["Placed", "Confirmed"].includes(order.orderStatus)){
+    if (!["Placed", "Confirmed"].includes(order.orderStatus)) {
       return res.status(400).json({
         success: false,
-        message: "This order cannot be cancelled now."
-      })
+        message: "This order cannot be cancelled now.",
+      });
     }
     order.orderStatus = "Cancelled";
     await order.save();
@@ -425,7 +427,6 @@ const deleteOrder = async (req, res) => {
     });
   }
 };
-
 
 module.exports = {
   createOrder,

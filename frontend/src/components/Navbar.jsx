@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../styles/Navbar.css";
 
 export default function Navbar() {
+  const navigate = useNavigate();
   const { isLoggedIn, logout, user } = useAuth();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -17,6 +18,7 @@ export default function Navbar() {
   const handleLogout = () => {
     closeMenu();
     logout();
+    navigate("/login");
   };
   return (
     <nav className="navbar">
@@ -44,8 +46,14 @@ export default function Navbar() {
               <Link to="/admin/orders" className="nav-link" onClick={closeMenu}>
                 Orders
               </Link>
-              <Link to="/admin/pizzas/add" className="nav-link" onClick={closeMenu}>
+              {/* <Link to="/admin/pizzas/add" className="nav-link" onClick={closeMenu}>
                 Add Pizza 
+              </Link> */}
+              <Link to="/admin/pizzas" className="nav-link" onClick={closeMenu}>
+                Manage Pizzas 
+              </Link>
+              <Link to="/admin/categories" className="nav-link" onClick={closeMenu}>
+                Categories
               </Link>
               <button onClick={handleLogout} className="nav-button">
                 Logout

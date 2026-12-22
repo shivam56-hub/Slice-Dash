@@ -1,5 +1,6 @@
 const Pizza = require("../models/Pizza");
 require("../models/Category");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
 
 // Creating pizza
 const createPizza = async (req, res) => {
@@ -8,7 +9,6 @@ const createPizza = async (req, res) => {
       name,
       description,
       category,
-      image,
       size,
       isVeg,
       isAvailable,
@@ -18,7 +18,6 @@ const createPizza = async (req, res) => {
       !name ||
       !description ||
       !category ||
-      !image ||
       !size ||
       isVeg === undefined
     ) {
@@ -27,12 +26,19 @@ const createPizza = async (req, res) => {
         message: "All fields are required.",
       });
     }
+    if(!req.file){
+      return res.status(400).json({
+        success: false,
+        message: "Pizza image is required.",
+      });
+    }
+    const uploadResult = await uploadToCloudinary(req.file.buffer);
     const pizza = await Pizza.create({
       name,
       description,
       category,
-      image,
-      size,
+      image: uploadResult.secure_url,
+      size : JSON.parse(size),
       isVeg,
       isAvailable,
       rating,
@@ -94,16 +100,40 @@ const getPizza = async (req, res) => {
 // Update pizza
 const updatePizza = async (req, res) => {
   try {
-    const pizza = await Pizza.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const pizza = await Pizza.findById(req.params.id);
     if (!pizza) {
       return res.status(404).json({
         success: false,
         message: "Pizza not found.",
       });
     }
+    const {
+      name,
+      description,
+      category,
+      size,
+      isVeg,
+      isAvailable,
+      rating,
+    } = req.body;
+    if (name !== undefined) pizza.name = name;
+    if (description !== undefined) pizza.description = description;
+    if (category !== undefined) pizza.category = category;
+
+    if (size !== undefined) {
+      pizza.size = typeof size === "string" ? JSON.parse(size) : size;
+    }
+    if (isVeg !== undefined) pizza.isVeg = isVeg;
+    if (isAvailable !== undefined) pizza.isAvailable = isAvailable;
+    if (rating !== undefined) pizza.rating = rating;
+
+    if(req.file){
+      const uploadResult = await uploadToCloudinary(req.file.buffer);
+
+      pizza.image = uploadResult.secure_url;
+    }
+    await pizza.save();
+    
     return res.status(200).json({
       success: true,
       message: "Pizza updated successfully.",

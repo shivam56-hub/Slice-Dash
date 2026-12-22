@@ -1,8 +1,11 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../styles/Register.css";
 
+
+
 export default function Register() {
+  const navigate = useNavigate()
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -34,6 +37,7 @@ export default function Register() {
       }
       console.log("Registration response: ", data);
       alert("Registration successful 🎉");
+      navigate("/login");
       setFormData({
         name: "",
         email: "",
